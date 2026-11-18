@@ -20,8 +20,8 @@ function Footer() {
                 </a>
               </li>
               <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  Waste Listings
+               <a href="#" className="text-decoration-none text-white">
+                  Browse Waste
                 </a>
               </li>
               <li className="mb-2">

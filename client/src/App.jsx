@@ -13,6 +13,7 @@ import NotFound from "./pages/NotFound";
 import CreateListing from "./pages/CreateListing";
 import MyListings from "./pages/MyListings";
 import Unauthorized from "./pages/Unauthorized";
+import ListingDetails from "./pages/ListingDetails";
 
 function App() {
   return (
@@ -22,6 +23,8 @@ function App() {
           <Route path="/" element={<Home />} />
 
           <Route path="/listings" element={<WasteListings />} />
+
+          <Route path="/listings/:id" element={<ListingDetails/>} />
 
           <Route path="/transport" element={<GetTransport />} />
 
@@ -46,6 +49,8 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+       
 
           <Route path="*" element={<NotFound />} />
           <Route path="/unauthorized" element={<Unauthorized/>}/>
