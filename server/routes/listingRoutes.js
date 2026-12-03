@@ -1,5 +1,6 @@
 import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
+import upload from "../config/upload.js";
 
 import {
     getAllListings,
@@ -30,7 +31,7 @@ function handleListingImageUpload(req,res,next) {
             const status = 
             error.code === "LIMIT_FILE_SIZE" ? 413 :400;
 
-            return res.status(400).json({
+            return res.status(status).json({
                 message: 
                 status === 413
                 ? "Image must not exceed 5 MB."

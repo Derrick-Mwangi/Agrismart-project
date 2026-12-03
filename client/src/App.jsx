@@ -14,6 +14,8 @@ import CreateListing from "./pages/CreateListing";
 import MyListings from "./pages/MyListings";
 import Unauthorized from "./pages/Unauthorized";
 import ListingDetails from "./pages/ListingDetails";
+import FarmerEnquiries from "./pages/FarmerEnquiries";
+import MyEnquiries from "./pages/MyEnquiries";
 
 function App() {
   return (
@@ -49,6 +51,23 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+              path="/farmer-enquiries"
+              element={
+                <ProtectedRoute allowedRoles={["farmer"]}>
+                  <FarmerEnquiries />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/my-enquiries"
+              element={
+                <ProtectedRoute allowedRoles={["buyer"]}>
+                <MyEnquiries/>
+                </ProtectedRoute>
+              }/>
 
        
 

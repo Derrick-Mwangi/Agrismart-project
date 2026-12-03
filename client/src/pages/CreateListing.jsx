@@ -128,6 +128,13 @@ function CreateListing() {
         }
       );
 
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          `The server returned an unexpected response (HTTP ${response.status}). Please check that the backend is running and try again.`
+        );
+      }
+
       const result = await response.json();
 
       if (!response.ok ) {

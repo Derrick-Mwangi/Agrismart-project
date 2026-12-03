@@ -1,4 +1,3 @@
-
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -104,10 +103,17 @@ function Navbar() {
                     </li>
 
                     <li className="nav-item">
+                      <NavLink to="/farmer-enquiries" className={navLinkClass}>
+                      Incoming Enquiries
+                      </NavLink>
+                    </li>
+
+                    <li className="nav-item">
                       <NavLink to="/create-listing" className={navLinkClass}>
                         Create Listing
                       </NavLink>
                     </li>
+
                   </>
                 )}
 
@@ -117,6 +123,12 @@ function Navbar() {
                     <li className="nav-item">
                       <NavLink to="/listings" className={navLinkClass}>
                         Waste Listings
+                      </NavLink>
+                    </li>
+
+                    <li className="nav-item">
+                      <NavLink to="/my-enquiries" className={navLinkClass}>
+                      My Enquiries
                       </NavLink>
                     </li>
 
