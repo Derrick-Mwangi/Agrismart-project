@@ -7,6 +7,7 @@ import authRoutes from "./routes/authRoutes.js";
 import listingRoutes from "./routes/listingRoutes.js";
 import enquiryRoutes from "./routes/enquiryRoutes.js";
 import deliveryRoutes from "./routes/deliveryRoutes.js";
+import ratingRoutes from "./routes/ratingRoutes.js";
 
 const app = express();
 const PORT = 5000;
@@ -28,6 +29,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/enquiries" , enquiryRoutes);
 app.use("/api/deliveries", deliveryRoutes);
+app.use("/api/ratings", ratingRoutes);
 
 // API test endpoint
 app.get("/api/test", (req, res) => {

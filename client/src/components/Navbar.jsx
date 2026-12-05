@@ -114,6 +114,12 @@ function Navbar() {
                       </NavLink>
                     </li>
 
+                    <li className="nav-item">
+                        <NavLink to="/transport" className={navLinkClass}>
+                          Get Transport
+                        </NavLink>
+                      </li>
+
                   </>
                 )}
 

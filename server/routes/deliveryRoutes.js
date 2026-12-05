@@ -8,9 +8,21 @@ import {
     updateDeliveryStatus,
     getMyDeliveries,
     getBuyerDeliveries,
+    getFarmerDeliveries, 
 } from "../controllers/DeliveryController.js";
 
 const router = express.Router();
+
+// Only farmers can create delivery requests
+function farmerOnly(req,res, next) {
+    if (req.user.role !== "farmer") {
+        return res.status(403).json({
+            message: "Only farmers can perform this action.",
+        });
+    }
+
+    next();
+}
 
 // Only buyers can  create delivery requests
 function buyerOnly(req, res, next) {
@@ -45,6 +57,9 @@ router.get("/my-deliveries", protect,driverOnly,getMyDeliveries);
 
 // Buyer view their delivery requests
 router.get("/buyer", protect, buyerOnly, getBuyerDeliveries);
+
+//Farmer view their delivery requests
+router.get("/farmer", protect, farmerOnly, getFarmerDeliveries);
 
 // Driver accepts an available request.
 router.patch("/:id/accept", protect, driverOnly, acceptDeliveryRequest);

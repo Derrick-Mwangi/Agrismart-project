@@ -118,7 +118,7 @@ export async function getAvailableDeliveries(req,res) {
     })
      .populate("buyer", "name phone location")
      .populate("farmer", "name phone location")
-     .populate("enquiry", "requestedQuantiy agreedPrice");
+     .populate("enquiry", "requestedQuantity agreedPrice");
 
     return res.status(200).json({
       count: deliveries.length,
@@ -292,6 +292,31 @@ export async function getBuyerDeliveries(req,res) {
     });
   } catch (error) {
     console.error("Error fetching buyer deliveries:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch your deliveries.",
+    });
+  }
+}
+
+// GET /api/deliveries/farmer
+// Farmers view delivery requests associated with their account .
+export async function getFarmerDeliveries(req,res) {
+  try {
+    const deliveries = await DeliveryRequest.find({
+      farmer: req.user.userId,
+    })
+      .populate("buyer", "name phone location")
+      .populate("driver", "name phone")
+      .populate("enquiry", "requestedQuantity agreedPrice")
+      .sort({ createdAt: -1});
+
+    return res.status(200).json({
+      count: deliveries.length,
+      deliveries,
+    });
+  } catch(error) {
+    console.error("Error fetching farmer deliveries:", error);
 
     return res.status(500).json({
       message: "Failed to fetch your deliveries.",

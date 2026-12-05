@@ -28,7 +28,14 @@ function App() {
 
           <Route path="/listings/:id" element={<ListingDetails/>} />
 
-          <Route path="/transport" element={<GetTransport />} />
+          <Route
+                path="/transport"
+                element={
+                  <ProtectedRoute allowedRoles={["buyer", "driver", "farmer"]}>
+                    <GetTransport />
+                  </ProtectedRoute>
+                }
+              />
 
           <Route path="/login" element={<Login />} />
 
@@ -73,6 +80,7 @@ function App() {
 
           <Route path="*" element={<NotFound />} />
           <Route path="/unauthorized" element={<Unauthorized/>}/>
+        
         </Route>
       </Routes>
     </BrowserRouter>
