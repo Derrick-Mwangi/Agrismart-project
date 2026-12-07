@@ -1,0 +1,125 @@
+
+.delivery-progress {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: #f8faf8;
+  border: 1px solid #e4eae5;
+  border-radius: 12px;
+}
+
+.delivery-progress-track {
+  position: relative;
+}
+
+.delivery-progress-stage {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  min-height: 85px;
+}
+
+.delivery-progress-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 38px;
+  left: 17px;
+  width: 2px;
+  height: 48px;
+  background: #dce3de;
+}
+
+.delivery-progress-stage.completed:not(:last-child)::after {
+  background: #198754;
+}
+
+.delivery-stage-marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #dce3de;
+  border-radius: 50%;
+  background: #fff;
+  color: #6c757d;
+  font-weight: 700;
+}
+
+.delivery-progress-stage.completed .delivery-stage-marker {
+  background: #198754;
+  border-color: #198754;
+  color: #fff;
+}
+
+.delivery-progress-stage.current .delivery-stage-marker {
+  box-shadow: 0 0 0 4px #d9f0e3;
+}
+
+.delivery-stage-content {
+  padding-bottom: 1.25rem;
+}
+
+.delivery-stage-content strong {
+  display: block;
+  color: #26332b;
+  font-size: 0.95rem;
+}
+
+.delivery-stage-content p {
+  margin: 0.25rem 0 0;
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.delivery-current-label {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  background: #e9f5ee;
+  color: #146c43;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.delivery-cancelled {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #f1c6c9;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #842029;
+}
+
+.delivery-cancelled p {
+  color: #6c757d;
+  font-size: 0.85rem;
+}
+
+.delivery-stage-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #dc3545;
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 576px) {
+  .delivery-progress {
+    padding: 1rem;
+  }
+
+  .delivery-progress-stage {
+    gap: 0.75rem;
+  }
+}

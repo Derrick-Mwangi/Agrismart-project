@@ -1,44 +1,76 @@
-import {Link } from "react-router-dom"
 
-const img = "http://localhost:5000/images/A_pile_of_straw_after_extracting_grains.jpg";
+import { Link } from "react-router-dom";
+
+const img =
+  "http://localhost:5000/images/A_pile_of_straw_after_extracting_grains.jpg";
 
 function Home() {
   return (
-    <section className="py-5">
-      <div className="container text-start py-5">
+    <section className="agri-hero">
+      <div className="container">
         <div className="row align-items-center g-5">
-          <div className="col-md-6">
-            <h1 className="display-3 fw-bold">
-              Turn Agricultural Waste into Value
-            </h1>
 
-            <p className="w-75 text-muted mb-4">
-              AgriSmart connects farmers, buyers, and transport providers in one
-              simple marketplace. Farmers can turn agricultural waste and
-              by-products into an additional source of income, while buyers can
-              find useful materials at competitive prices. AgriSmart also helps
-              users arrange reliable transportation, making it easier to move
-              agricultural waste from the farm to where it is needed.
-            </p>
+          {/* Hero content */}
+          <div className="col-lg-6">
+            <div className="agri-hero-content">
 
-            <div className="d-flex gap-3 flex-wrap">
-              <Link to="/listings" className="btn btn-primary rounded-pill px-4 py-2 ">
-                Browse Waste
-              </Link>
-              <Link to="/create-listing" className="btn btn-outline-success rounded-pill px-4 py-2">
-                Sell Waste
-              </Link>
+              <span className="agri-hero-label">
+                WASTE TO VALUE • SUSTAINABLE AGRICULTURE
+              </span>
+
+              <h1 className="agri-hero-title">
+                Turn Agricultural Waste into{" "}
+                <span>Value.</span>
+              </h1>
+
+              <p className="agri-hero-description">
+                AgriSmart connects farmers, buyers, and transport providers
+                in one simple marketplace. Farmers can turn agricultural
+                waste and by-products into an additional source of income,
+                while buyers can find useful materials at competitive prices.
+                We also help users arrange reliable transportation, making
+                it easier to move agricultural waste from the farm to where
+                it is needed.
+              </p>
+
+              <div className="agri-hero-actions">
+                <Link to="/listings" className="btn agri-btn-primary">
+                  Browse Waste
+                  <span aria-hidden="true"> →</span>
+                </Link>
+
+                <Link to="/create-listing" className="btn agri-btn-secondary">
+                  Sell Waste
+                </Link>
+              </div>
+
+              <div className="agri-hero-note">
+                <span className="agri-note-dot"></span>
+                Connecting agricultural resources with new opportunities
+              </div>
+
             </div>
           </div>
 
-          <div className="col-md-6 d-flex align-items-center px-md-3">
-            <img
-              src={img}
-              alt="Maize farm in the Mount Kenya region"
-              className="img-fluid rounded-4 shadow-sm w-100"
-              style={{ height:"420px", objectFit: "cover" }}
-            />
+          {/* Hero image */}
+          <div className="col-lg-6">
+            <div className="agri-hero-image-wrapper">
+              <img
+                src={img}
+                alt="A pile of agricultural straw after grain harvesting"
+                className="agri-hero-image"
+              />
+
+              <div className="agri-image-caption">
+                <span className="agri-caption-icon">♻</span>
+                <div>
+                  <strong>Nothing goes to waste</strong>
+                  <small>Turning by-products into opportunities</small>
+                </div>
+              </div>
+            </div>
           </div>
+
         </div>
       </div>
     </section>

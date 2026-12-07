@@ -1,3 +1,4 @@
+
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -21,17 +22,18 @@ function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    isActive
-      ? "nav-link px-3 text-success fw-bold"
-      : "nav-link px-3";
+    `nav-link agri-nav-link px-lg-3 ${isActive ? "active" : ""}`;
 
   return (
-    <nav className="navbar navbar-expand-lg bg-white border-bottom">
+    <nav className="navbar navbar-expand-lg agri-navbar">
       <div className="container">
-        <Link className="navbar-brand fw-bold fs-4" to="/">
-          AgriSmart
+
+        {/* Brand */}
+        <Link className="navbar-brand agri-brand" to="/">
+          Agri<span>Smart</span>
         </Link>
 
+        {/* Mobile menu button */}
         <button
           className="navbar-toggler"
           type="button"
@@ -41,11 +43,11 @@ function Navbar() {
           aria-expanded="false"
           aria-label="Toggle navigation"
         >
-          ☰
+          <span className="navbar-toggler-icon"></span>
         </button>
 
         <div className="collapse navbar-collapse" id="navbarContent">
-          <ul className="navbar-nav ms-auto align-items-lg-center">
+          <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-1">
 
             <li className="nav-item">
               <NavLink to="/" end className={navLinkClass}>
@@ -76,12 +78,12 @@ function Navbar() {
                       </NavLink>
                     </li>
 
-                    <li className="nav-item">
+                    <li className="nav-item ms-lg-2">
                       <NavLink
                         to="/register"
-                        className="btn btn-success btn-sm px-3 ms-lg-2"
+                        className="btn btn-success btn-sm px-4 py-2"
                       >
-                        Register
+                        Get Started
                       </NavLink>
                     </li>
                   </>
@@ -104,7 +106,7 @@ function Navbar() {
 
                     <li className="nav-item">
                       <NavLink to="/farmer-enquiries" className={navLinkClass}>
-                      Incoming Enquiries
+                        Incoming Enquiries
                       </NavLink>
                     </li>
 
@@ -115,11 +117,10 @@ function Navbar() {
                     </li>
 
                     <li className="nav-item">
-                        <NavLink to="/transport" className={navLinkClass}>
-                          Get Transport
-                        </NavLink>
-                      </li>
-
+                      <NavLink to="/transport" className={navLinkClass}>
+                        Get Transport
+                      </NavLink>
+                    </li>
                   </>
                 )}
 
@@ -134,7 +135,7 @@ function Navbar() {
 
                     <li className="nav-item">
                       <NavLink to="/my-enquiries" className={navLinkClass}>
-                      My Enquiries
+                        My Enquiries
                       </NavLink>
                     </li>
 
@@ -155,11 +156,11 @@ function Navbar() {
                   </li>
                 )}
 
-                {/* Authenticated user's account menu */}
+                {/* Account dropdown */}
                 {user && (
                   <li className="nav-item dropdown ms-lg-3">
                     <button
-                      className="btn btn-outline-success dropdown-toggle"
+                      className="btn btn-outline-success dropdown-toggle agri-account-button"
                       type="button"
                       data-bs-toggle="dropdown"
                       aria-expanded="false"
@@ -167,7 +168,7 @@ function Navbar() {
                       {user.name || "My Account"}
                     </button>
 
-                    <ul className="dropdown-menu dropdown-menu-end">
+                    <ul className="dropdown-menu dropdown-menu-end mt-lg-2">
                       <li>
                         <span className="dropdown-item-text">
                           <strong>{user.role}</strong>

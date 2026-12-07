@@ -1,66 +1,68 @@
+
+import { Link } from "react-router-dom";
+
 function Footer() {
   return (
-    <footer className="bg-dark text-white py-5">
+    <footer className="agri-footer">
       <div className="container">
-        <div className="row text-center text-md-start">
-          <div className="col-md-6 mb-4">
-            <h3 className="fs-5 fw-bold">AgriSmart</h3>
-            <p className="text-white-50">
-              Connecting farmers, buyers, and transport providers in one simple
-              marketplace.
+        <div className="row gy-4">
+          {/* Brand and description */}
+          <div className="col-lg-6 col-md-12">
+            <Link to="/" className="agri-footer-brand">
+              Agri<span>Smart</span>
+            </Link>
+
+            <p className="agri-footer-description">
+              Connecting farmers, buyers, and transport providers in one
+              simple marketplace. Turning agricultural waste into valuable
+              resources and new opportunities.
             </p>
           </div>
 
-          <div className="col-md-3 mb-4">
-            <h3 className="fs-5 fw-bold">Marketplace</h3>
-            <ul className="list-unstyled fs-6">
-              <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  Home
-                </a>
+          {/* Marketplace links */}
+          <div className="col-lg-3 col-md-6 col-6">
+            <h3 className="agri-footer-heading">Marketplace</h3>
+
+            <ul className="agri-footer-links">
+              <li>
+                <Link to="/">Home</Link>
               </li>
-              <li className="mb-2">
-               <a href="#" className="text-decoration-none text-white">
-                  Browse Waste
-                </a>
+              <li>
+                <Link to="/listings">Browse Waste</Link>
               </li>
-              <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  Get Transport
-                </a>
+              <li>
+                <Link to="/transport">Get Transport</Link>
               </li>
             </ul>
           </div>
 
-          <div className="col-md-3 mb-4">
-            <h3 className="fs-5 fw-bold">For Users</h3>
-            <ul className="list-unstyled fs-6">
-              <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  About Us
-                </a>
+          {/* Account links */}
+          <div className="col-lg-3 col-md-6 col-6">
+            <h3 className="agri-footer-heading">Your Account</h3>
+
+            <ul className="agri-footer-links">
+              <li>
+                <Link to="/register">Create Account</Link>
               </li>
-              <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  Contact
-                </a>
+              <li>
+                <Link to="/login">Sign In</Link>
               </li>
-              <li className="mb-2">
-                <a href="#" className="text-decoration-none text-white">
-                  Register
-                </a>
+              <li>
+                <Link to="/listings">Explore Listings</Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="row">
-          <div className="col-12">
-            <hr className="border-secondary" />
-            <p className="text-center mb-0">
-              &copy; 2026 AgriSmart. All rights reserved.
-            </p>
-          </div>
+        {/* Copyright */}
+        <div className="agri-footer-bottom">
+          <p className="mb-0">
+            © {new Date().getFullYear()} AgriSmart. All rights reserved.
+          </p>
+
+          <p className="mb-0">
+            Building value through sustainable agriculture.
+          </p>
         </div>
       </div>
     </footer>

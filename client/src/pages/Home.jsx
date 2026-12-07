@@ -4,6 +4,7 @@ import FeaturedListings from '../components/FeaturedListings'
 import CallToAction from '../components/CallToAction'
 
 
+
 function Home() {
   return (
     <>
@@ -11,6 +12,7 @@ function Home() {
       <HowItWorks />
       <FeaturedListings />
       <CallToAction />
+      
     </>
   )
 }

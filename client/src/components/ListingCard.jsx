@@ -1,46 +1,87 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./ListingCard.css";
 
 function ListingCard({ listing }) {
+  const [imageError, setImageError] = useState(false);
+
+  // Check whether the listing has a usable image.
+  const imageUrl = listing.image;
+
+  // Safely format the listing price.
+  const price = Number(listing.price);
+
+  const formattedPrice = Number.isFinite(price)
+    ? price.toLocaleString("en-KE")
+    : "Price unavailable";
+
   return (
-    <div className="col-md-4 d-flex">
-      <div className="card h-100 w-100 border-0 shadow-sm listing-card">
-        <img
-          src={listing.image}
-          alt={listing.type}
-          className="card-img-top listing-image"
-        />
+    <div className="col-12 col-sm-6 col-lg-4 d-flex">
+      <article className="listing-card">
 
-        <div className="card-body d-flex flex-column">
-          <span className="badge bg-success mb-3 align-self-start">
-            {listing.category}
+        {/* Listing image */}
+        <div className="listing-image-wrapper">
+          {imageUrl && !imageError ? (
+            <img
+              src={imageUrl}
+              alt={listing.type || "Agricultural waste"}
+              className="listing-image"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="listing-image-placeholder">
+              <span aria-hidden="true">🌱</span>
+              <small>Image unavailable</small>
+            </div>
+          )}
+
+          {/* Category badge */}
+          <span className="listing-category">
+            {listing.category || "Other"}
           </span>
+        </div>
 
-          <h5 className="card-title fw-bold mb-3">
-            {listing.type}
-          </h5>
+        {/* Listing information */}
+        <div className="listing-card-body">
+          <h2 className="listing-title">
+            {listing.type || "Unnamed listing"}
+          </h2>
 
-          <p className="card-text">
-            {listing.description}
+          <p className="listing-description">
+            {listing.description || "No description provided."}
           </p>
 
-          <p className="fw-bold fs-5 mb-2">
-            KSh {listing.price} / {listing.unit}
+          {/* Price */}
+          <div className="listing-price">
+            {formattedPrice !== "Price unavailable" && "KSh "}
+            {formattedPrice}
+
+            {formattedPrice !== "Price unavailable" && (
+              <span> / {listing.unit || "unit"}</span>
+            )}
+          </div>
+
+          {/* Location */}
+          <p className="listing-location">
+            <span aria-hidden="true">📍</span>{" "}
+            {listing.location || "Location not provided"}
           </p>
 
-          <p className="text-muted mb-4">
-            📍 {listing.location}
+          {/* Farmer information */}
+          <p className="listing-seller">
+            Seller: {listing.farmer?.name || "Seller details unavailable"}
           </p>
 
+          {/* Listing details link */}
           <Link
             to={`/listings/${listing._id}`}
-            className="btn btn-primary rounded-pill px-4 py-2 mt-auto"
+            className="listing-view-button"
           >
-            View Listing
+            View Listing <span aria-hidden="true">→</span>
           </Link>
         </div>
-      </div>
+      </article>
     </div>
   );
 }

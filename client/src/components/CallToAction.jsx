@@ -1,33 +1,43 @@
+
 import { Link } from "react-router-dom";
 
 function CallToAction() {
   return (
-    <section className="bg-secondary py-5">
-      <div className="container text-center">
-        <h2 className="text-white display-5 fw-bold mb-4">
-          Ready to Turn Waste into Value?
-        </h2>
+    <section className="agri-cta-section">
+      <div className="container">
+        <div className="agri-cta-content">
 
-        <p className="w-75 mx-auto mb-5 text-white-50">
-          Join AgriSmart today and start connecting with buyers, sellers, and
-          transport providers in your area. Whether you're a farmer looking to
-          sell agricultural waste or a buyer seeking useful materials, AgriSmart
-          makes it easy to find what you need.
-        </p>
+          <span className="agri-cta-label">
+            BE PART OF THE CHANGE
+          </span>
 
-        <div className="d-flex justify-content-center gap-3 flex-wrap">
-          <Link
-            to="/listings"
-            className="btn btn-primary rounded-pill px-4 py-2"
-          >
-            Browse Waste
-          </Link>
-          <Link
-            to="/create-listing"
-            className="btn btn-outline-success rounded-pill px-4 py-2"
-          >
-            Sell Waste
-          </Link>
+          <h2>
+            Ready to Turn Waste into{" "}
+            <span>Value?</span>
+          </h2>
+
+          <p>
+            Join AgriSmart and connect with farmers, buyers, and transport
+            providers in one marketplace. Whether you're looking to sell
+            agricultural by-products or find useful materials, your next
+            opportunity starts here.
+          </p>
+
+          <div className="agri-cta-actions">
+            <Link to="/listings" className="agri-cta-primary">
+              Browse Waste
+              <span aria-hidden="true"> →</span>
+            </Link>
+
+            <Link to="/create-listing" className="agri-cta-secondary">
+              Sell Waste
+            </Link>
+          </div>
+
+          <div className="agri-cta-footer">
+            Building value from agricultural resources.
+          </div>
+
         </div>
       </div>
     </section>

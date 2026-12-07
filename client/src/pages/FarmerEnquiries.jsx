@@ -1,5 +1,42 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import OfferNegotiation from "../components/OfferNegotiation";
+import "./FarmerEnquiries.css";
+
+const API_BASE_URL = "http://localhost:5000";
+
+const statusOptions = [
+  { value: "all", label: "All enquiries" },
+  { value: "pending", label: "Pending" },
+  { value: "accepted", label: "Accepted" },
+  { value: "rejected", label: "Rejected" },
+];
+
+function formatPrice(value) {
+  if (value === null || value === undefined || value === "") {
+    return "Price unavailable";
+  }
+
+  const price = Number(value);
+
+  return Number.isFinite(price)
+    ? `KSh ${price.toLocaleString("en-KE")}`
+    : "Price unavailable";
+}
+
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleDateString("en-KE", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+}
 
 function FarmerEnquiries() {
   const [enquiries, setEnquiries] = useState([]);
@@ -8,17 +45,24 @@ function FarmerEnquiries() {
   const [actionMessage, setActionMessage] = useState("");
   const [processingId, setProcessingId] = useState(null);
 
-  // Retrieve enquiries received by the logged-in farmer.
-  useEffect(() => {
-    const fetchEnquiries = async () => {
-      try {
-        setIsLoading(true);
-        setErrorMessage("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("all");
+  const [retryCount, setRetryCount] = useState(0);
 
+  // Fetch incoming enquiries.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchEnquiries = async () => {
+      setIsLoading(true);
+      setErrorMessage("");
+
+      try {
         const response = await fetch(
-          "http://localhost:5000/api/enquiries/farmer",
+          `${API_BASE_URL}/api/enquiries/farmer`,
           {
             credentials: "include",
+            signal: controller.signal,
           }
         );
 
@@ -30,19 +74,69 @@ function FarmerEnquiries() {
           );
         }
 
-        setEnquiries(data.enquiries || []);
+        setEnquiries(
+          Array.isArray(data.enquiries) ? data.enquiries : []
+        );
       } catch (error) {
+        if (error.name === "AbortError") return;
+
         console.error("Fetching farmer enquiries failed:", error);
-        setErrorMessage(error.message);
+        setErrorMessage(
+          error.message || "Unable to load your enquiries."
+        );
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchEnquiries();
-  }, []);
 
-  // Accept or reject a pending enquiry.
+    return () => controller.abort();
+  }, [retryCount]);
+
+  // Calculate enquiry statistics.
+  const statistics = useMemo(() => {
+    return {
+      total: enquiries.length,
+      pending: enquiries.filter(
+        (enquiry) => enquiry.status === "pending"
+      ).length,
+      accepted: enquiries.filter(
+        (enquiry) => enquiry.status === "accepted"
+      ).length,
+      rejected: enquiries.filter(
+        (enquiry) => enquiry.status === "rejected"
+      ).length,
+    };
+  }, [enquiries]);
+
+  // Search and filter enquiries.
+  const filteredEnquiries = useMemo(() => {
+    const search = searchTerm.trim().toLowerCase();
+
+    return enquiries.filter((enquiry) => {
+      const buyerName = String(enquiry.buyer?.name || "").toLowerCase();
+      const listingName = String(enquiry.listing?.type || "").toLowerCase();
+      const listingCategory = String(
+        enquiry.listing?.category || ""
+      ).toLowerCase();
+
+      const matchesSearch =
+        buyerName.includes(search) ||
+        listingName.includes(search) ||
+        listingCategory.includes(search);
+
+      const matchesStatus =
+        selectedStatus === "all" ||
+        enquiry.status === selectedStatus;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [enquiries, searchTerm, selectedStatus]);
+
+  // Accept or reject an enquiry.
   const handleEnquiryStatus = async (enquiryId, status) => {
     try {
       setProcessingId(enquiryId);
@@ -50,7 +144,7 @@ function FarmerEnquiries() {
       setErrorMessage("");
 
       const response = await fetch(
-        `http://localhost:5000/api/enquiries/${enquiryId}/status`,
+        `${API_BASE_URL}/api/enquiries/${enquiryId}/status`,
         {
           method: "PATCH",
           headers: {
@@ -69,194 +163,329 @@ function FarmerEnquiries() {
         );
       }
 
-      // Update the enquiry in React state without reloading the page.
       setEnquiries((currentEnquiries) =>
         currentEnquiries.map((enquiry) =>
           enquiry._id === enquiryId
-            ? { ...enquiry, status: data.enquiry.status }
+            ? {
+                ...enquiry,
+                status: data.enquiry?.status || status,
+              }
             : enquiry
         )
       );
 
-      setActionMessage(`Enquiry ${status} successfully.`);
+      setActionMessage(
+        `Enquiry ${status} successfully.`
+      );
     } catch (error) {
       console.error("Updating enquiry failed:", error);
-      setErrorMessage(error.message);
+      setErrorMessage(
+        error.message || "Unable to update this enquiry."
+      );
     } finally {
       setProcessingId(null);
     }
   };
 
+  // Update an enquiry after price negotiation.
+  const handleEnquiryUpdated = (updatedEnquiry) => {
+    setEnquiries((currentEnquiries) =>
+      currentEnquiries.map((enquiry) =>
+        enquiry._id === updatedEnquiry._id
+          ? {
+              ...enquiry,
+              ...updatedEnquiry,
+            }
+          : enquiry
+      )
+    );
+  };
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedStatus("all");
+  };
+
   if (isLoading) {
     return (
-      <div className="container py-5 text-center">
-        <div className="spinner-border text-success" role="status">
-          <span className="visually-hidden">Loading...</span>
+      <main className="container py-5">
+        <div className="farmer-enquiry-state">
+          <div className="spinner-border text-success" role="status" />
+          <p>Loading incoming enquiries...</p>
         </div>
-        <p className="text-muted mt-3">Loading incoming enquiries...</p>
-      </div>
+      </main>
     );
   }
 
- const handleEnquiryUpdated = (updatedEnquiry) => {
-  setEnquiries((currentEnquiries) =>
-    currentEnquiries.map((enquiry) =>
-      enquiry._id === updatedEnquiry._id
-        ? {
-            ...enquiry,
-            negotiationStatus: updatedEnquiry.negotiationStatus,
-            offerHistory: updatedEnquiry.offerHistory,
-            agreedPrice: updatedEnquiry.agreedPrice,
-          }
-        : enquiry
-    )
-  );
-};
+  if (errorMessage && enquiries.length === 0) {
+    return (
+      <main className="container py-5">
+        <div className="farmer-enquiry-state">
+          <h2>Unable to load enquiries</h2>
+          <p>{errorMessage}</p>
+          <button
+            type="button"
+            className="farmer-enquiry-primary-button"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <div className="container py-5">
-      <div className="mb-4">
-        <h2 className="fw-bold">Incoming Enquiries</h2>
-        <p className="text-muted">
-          Review and manage requests from buyers interested in your listings.
-        </p>
-      </div>
+    <main className="farmer-enquiries-page">
+      <div className="container py-5">
 
-      {errorMessage && (
-        <div className="alert alert-danger" role="alert">
-          {errorMessage}
-        </div>
-      )}
+        {/* Page heading */}
+        <header className="farmer-enquiries-header">
+          <div>
+            <span className="farmer-enquiries-eyebrow">
+              FARMER DASHBOARD
+            </span>
+            <h1>Incoming Enquiries</h1>
+            <p>
+              Review buyer requests, respond to enquiries and negotiate
+              prices for your agricultural products.
+            </p>
+          </div>
+        </header>
 
-      {actionMessage && (
-        <div className="alert alert-success" role="alert">
-          {actionMessage}
-        </div>
-      )}
+        {/* Feedback messages */}
+        {errorMessage && (
+          <div className="alert alert-danger" role="alert">
+            {errorMessage}
+          </div>
+        )}
 
-      {enquiries.length === 0 ? (
-        <div className="text-center py-5 border rounded">
-          <h5>No enquiries yet</h5>
-          <p className="text-muted mb-0">
-            Buyer enquiries about your listings will appear here.
-          </p>
+        {actionMessage && (
+          <div className="alert alert-success" role="status">
+            {actionMessage}
+          </div>
+        )}
+
+        {/* Statistics */}
+        <section className="farmer-enquiry-stats">
+          <div className="farmer-stat-card">
+            <span>Total enquiries</span>
+            <strong>{statistics.total}</strong>
+          </div>
+
+          <div className="farmer-stat-card pending">
+            <span>Pending</span>
+            <strong>{statistics.pending}</strong>
+          </div>
+
+          <div className="farmer-stat-card accepted">
+            <span>Accepted</span>
+            <strong>{statistics.accepted}</strong>
+          </div>
+
+          <div className="farmer-stat-card rejected">
+            <span>Rejected</span>
+            <strong>{statistics.rejected}</strong>
+          </div>
+        </section>
+
+        {/* Search and filters */}
+        <section className="farmer-enquiry-filters">
+          <div className="farmer-enquiry-search">
+            <label htmlFor="enquiry-search">Search enquiries</label>
+            <input
+              id="enquiry-search"
+              type="search"
+              className="form-control"
+              placeholder="Search by buyer or listing..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </div>
+
+          <div className="farmer-enquiry-status-filter">
+            <label htmlFor="enquiry-status">Filter by status</label>
+            <select
+              id="enquiry-status"
+              className="form-select"
+              value={selectedStatus}
+              onChange={(event) => setSelectedStatus(event.target.value)}
+            >
+              {statusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            className="farmer-enquiry-clear-button"
+            onClick={clearFilters}
+            disabled={!searchTerm && selectedStatus === "all"}
+          >
+            Clear filters
+          </button>
+        </section>
+
+        {/* Enquiry results */}
+        <div className="farmer-enquiry-results-heading">
+          <h2>Buyer requests</h2>
+          <span>
+            Showing {filteredEnquiries.length} of {enquiries.length}
+          </span>
         </div>
-      ) : (
-        <div className="row g-4">
-          {enquiries.map((enquiry) => (
-            <div className="col-12" key={enquiry._id}>
-              <div className="card border-0 shadow-sm">
-                <div className="card-body p-4">
-                  <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+
+        {filteredEnquiries.length === 0 ? (
+          <div className="farmer-enquiry-empty">
+            <div aria-hidden="true">📩</div>
+            <h3>
+              {enquiries.length === 0
+                ? "No enquiries yet"
+                : "No matching enquiries"}
+            </h3>
+            <p>
+              {enquiries.length === 0
+                ? "Buyer requests about your listings will appear here."
+                : "Try changing your search or status filter."}
+            </p>
+
+            {enquiries.length > 0 && (
+              <button
+                type="button"
+                className="farmer-enquiry-primary-button"
+                onClick={clearFilters}
+              >
+                View all enquiries
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="farmer-enquiry-list">
+            {filteredEnquiries.map((enquiry) => {
+              const isProcessing = processingId === enquiry._id;
+
+              return (
+                <article
+                  className="farmer-enquiry-card"
+                  key={enquiry._id}
+                >
+                  {/* Card heading */}
+                  <div className="farmer-enquiry-card-header">
                     <div>
-                      <h5 className="fw-bold mb-1">
-                        {enquiry.listing?.type || "Listing unavailable"}
-                      </h5>
+                      <span className="farmer-enquiry-category">
+                        {enquiry.listing?.category || "Agricultural product"}
+                      </span>
 
-                      <p className="text-muted mb-0">
-                        {enquiry.listing?.category || ""}
+                      <h3>
+                        {enquiry.listing?.type || "Listing unavailable"}
+                      </h3>
+
+                      <p>
+                        Submitted {formatDate(enquiry.createdAt)}
                       </p>
                     </div>
 
                     <span
-                      className={`badge ${
-                        enquiry.status === "accepted"
-                          ? "bg-success"
-                          : enquiry.status === "rejected"
-                          ? "bg-danger"
-                          : "bg-warning text-dark"
-                      }`}
+                      className={`farmer-enquiry-status ${enquiry.status}`}
                     >
                       {enquiry.status}
                     </span>
                   </div>
 
-                  <hr />
-
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <p className="mb-2">
-                        <strong>Buyer:</strong>{" "}
+                  {/* Buyer and listing details */}
+                  <div className="farmer-enquiry-details">
+                    <div>
+                      <span>Buyer</span>
+                      <strong>
                         {enquiry.buyer?.name || "Unknown buyer"}
-                      </p>
+                      </strong>
+                    </div>
 
-                      <p className="mb-2">
-                        <strong>Buyer location:</strong>{" "}
+                    <div>
+                      <span>Buyer location</span>
+                      <strong>
                         {enquiry.buyer?.location || "Not provided"}
-                      </p>
+                      </strong>
+                    </div>
 
-                      <p className="mb-2">
-                        <strong>Requested quantity:</strong>{" "}
-                        {enquiry.requestedQuantity}{" "}
+                    <div>
+                      <span>Requested quantity</span>
+                      <strong>
+                        {enquiry.requestedQuantity ?? "Not specified"}{" "}
                         {enquiry.listing?.unit || ""}
-                      </p>
+                      </strong>
                     </div>
 
-                    <div className="col-md-6">
-                      <p className="mb-2">
-                        <strong>Listing price:</strong>{" "}
-                        {enquiry.listing
-                          ? `KSh ${enquiry.listing.price} / ${enquiry.listing.unit}`
-                          : "Unavailable"}
-                      </p>
+                    <div>
+                      <span>Listing price</span>
+                      <strong>
+                        {formatPrice(enquiry.listing?.price)}
+                        {enquiry.listing?.unit
+                          ? ` / ${enquiry.listing.unit}`
+                          : ""}
+                      </strong>
+                    </div>
 
-                      <p className="mb-2">
-                        <strong>Listing location:</strong>{" "}
+                    <div>
+                      <span>Listing location</span>
+                      <strong>
                         {enquiry.listing?.location || "Not available"}
-                      </p>
-
-                      <p className="mb-2">
-                        <strong>Submitted:</strong>{" "}
-                        {new Date(enquiry.createdAt).toLocaleDateString()}
-                      </p>
+                      </strong>
                     </div>
                   </div>
 
-                  <div className="bg-light rounded p-3 my-3">
+                  {/* Buyer message */}
+                  <div className="farmer-enquiry-message">
                     <strong>Buyer's message</strong>
-                    <p className="mb-0 mt-2">{enquiry.message}</p>
+                    <p>
+                      {enquiry.message || "No message provided."}
+                    </p>
                   </div>
 
+                  {/* Enquiry status actions */}
                   {enquiry.status === "pending" && (
-                    <div className="d-flex gap-2 flex-wrap">
+                    <div className="farmer-enquiry-actions">
                       <button
                         type="button"
-                        className="btn btn-success"
-                        disabled={processingId === enquiry._id}
+                        className="farmer-enquiry-accept-button"
+                        disabled={isProcessing}
                         onClick={() =>
                           handleEnquiryStatus(enquiry._id, "accepted")
                         }
                       >
-                        {processingId === enquiry._id
-                          ? "Processing..."
-                          : "Accept Enquiry"}
+                        {isProcessing ? "Processing..." : "Accept enquiry"}
                       </button>
 
                       <button
                         type="button"
-                        className="btn btn-outline-danger"
-                        disabled={processingId === enquiry._id}
+                        className="farmer-enquiry-reject-button"
+                        disabled={isProcessing}
                         onClick={() =>
                           handleEnquiryStatus(enquiry._id, "rejected")
                         }
                       >
-                        Reject Enquiry
+                        Reject enquiry
                       </button>
                     </div>
                   )}
 
-                   <OfferNegotiation 
-                        enquiry={enquiry}
-                        role="farmer"
-                        onEnquiryUpdated={handleEnquiryUpdated}
-                        />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+                  {/* Price negotiation */}
+                  <div className="farmer-enquiry-negotiation">
+                    <OfferNegotiation
+                      enquiry={enquiry}
+                      role="farmer"
+                      onEnquiryUpdated={handleEnquiryUpdated}
+                    />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
 

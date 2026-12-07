@@ -1,95 +1,137 @@
-const maizeStalksImage = "http://localhost:5000/images/Maize_stalks_-_geograph.org.uk_-_5359105.jpg";
-const coffeeHusksImage = "http://localhost:5000/images/Coffee_husks.JPG";
-const cowManureImage = "http://localhost:5000/images/Cow_and_Buffalo_Dung_As_Manure.jpg";
+
+import { Link } from "react-router-dom";
+
+const featuredListings = [
+  {
+    id: 1,
+    name: "Maize Stalks",
+    image:
+      "http://localhost:5000/images/Maize_stalks_-_geograph.org.uk_-_5359105.jpg",
+    alt: "Maize stalks after harvesting",
+    description:
+      "Agricultural maize stalks available for livestock bedding and fuel.",
+    price: 100,
+    unit: "bag",
+    location: "Nyeri",
+    category: "Crop Residue",
+  },
+  {
+    id: 2,
+    name: "Coffee Husks",
+    image: "http://localhost:5000/images/Coffee_husks.JPG",
+    alt: "Coffee husks",
+    description:
+      "Coffee processing by-products suitable for biofuel and composting.",
+    price: 120,
+    unit: "bag",
+    location: "Kiambu",
+    category: "Processing Waste",
+  },
+  {
+    id: 3,
+    name: "Cow Manure",
+    image:
+      "http://localhost:5000/images/Cow_and_Buffalo_Dung_As_Manure.jpg",
+    alt: "Cow manure used as agricultural fertilizer",
+    description:
+      "Organic cow manure available for soil improvement and composting.",
+    price: 150,
+    unit: "bag",
+    location: "Nakuru",
+    category: "Animal Waste",
+  },
+];
 
 function FeaturedListings() {
   return (
-    <section className="py-5">
-      <div className="container text-center">
-        <h2 className="display-6">Featured Waste Listings</h2>
-        <p className="text-muted w-75 mx-auto mb-5">
-          Explore available agricultural waste and by-products from farmers
-          across the marketplace. Find useful materials, compare prices, and
-          connect directly with sellers.
-        </p>
+    <section className="agri-featured-section">
+      <div className="container">
 
-        <div className="row g-4">
-          <div className="col-md-4 d-flex">
-            <div className="card h-100 w-100 border-0 shadow-sm">
-              <img
-                src={maizeStalksImage}
-                alt="Maize Stalks"
-                className="card-img-top"
-                style={{ height: "220px", objectFit: "cover" }}
-              />
-              <div className="card-body d-flex flex-column">
-                <h5 className="card-title fw-bold mb-3">Maize Stalks</h5>
-                <p className="card-text">
-                  Fresh and high-quality maize stalks available for livestock
-                  bedding and fuel.
-                </p>
-                <p className="fw-bold fs-5 mb-2">100 Ksh / bag </p>
-                <p className="text-muted mb-4">Nyeri</p>
-                <a
-                  href="#"
-                  className="btn btn-primary  rounded-pill px-4 py-2 mt-auto"
-                >
-                  View Listing
-                </a>
-              </div>
-            </div>
-          </div>
+        {/* Section heading */}
+        <div className="agri-section-heading text-center">
+          <span className="agri-section-label">
+            EXPLORE THE MARKETPLACE
+          </span>
 
-          <div className="col-md-4 d-flex">
-            <div className="card h-100 w-100 border-0 shadow-sm">
-              <img
-                src={coffeeHusksImage}
-                alt="Coffee Husks"
-                className="card-img-top"
-                style={{ height: "220px", objectFit: "cover" }}
-              />
-              <div className="card-body d-flex flex-column">
-                <h5 className="card-title fw-bold mb-3">Coffee Husks</h5>
-                <p className="card-text">
-                  Fresh coffee husks available for biofuel and composting.
-                </p>
-                <p className="fw-bold fs-5 mb-2">120 Ksh / bag </p>
-                <p className="text-muted mb-4">Kiambu</p>
-                <a
-                  href="#"
-                  className="btn btn-primary  rounded-pill px-4 py-2 mt-auto"
-                >
-                  View Listing
-                </a>
-              </div>
-            </div>
-          </div>
+          <h2>
+            Featured <span>Listings</span>
+          </h2>
 
-          <div className="col-md-4 d-flex">
-            <div className="card h-100 w-100  border-0 shadow-sm">
-              <div className="card-body d-flex flex-column">
-                <img
-                  src={cowManureImage}
-                  alt="Coffee Husks"
-                  className="card-img-top"
-                  style={{ height: "220px", objectFit: "cover" }}
-                />
-                <h5 className="card-title fw-bold mb-3">Cow Manure</h5>
-                <p className="card-text">
-                  Fresh cow manure available for organic farming and composting.
-                </p>
-                <p className="fw-bold fs-5 mb-2">150 Ksh / bag </p>
-                <p className="text-muted mb-4">Nakuru</p>
-                <a
-                  href="#"
-                  className="btn btn-primary  rounded-pill px-4 py-2 mt-auto"
-                >
-                  View Listing
-                </a>
-              </div>
-            </div>
-          </div>
+          <p>
+            Discover useful agricultural by-products available from farmers.
+            Compare materials, explore prices, and connect with sellers.
+          </p>
         </div>
+
+        {/* Listing cards */}
+        <div className="row g-4">
+          {featuredListings.map((listing) => (
+            <div className="col-md-6 col-lg-4" key={listing.id}>
+              <article className="agri-listing-card">
+
+                {/* Listing image */}
+                <div className="agri-listing-image-wrapper">
+                  <img
+                    src={listing.image}
+                    alt={listing.alt}
+                    className="agri-listing-image"
+                    loading="lazy"
+                  />
+
+                  <span className="agri-listing-category">
+                    {listing.category}
+                  </span>
+                </div>
+
+                {/* Listing information */}
+                <div className="agri-listing-body">
+
+                  <div className="agri-listing-location">
+                    <span aria-hidden="true">📍</span>
+                    {listing.location}
+                  </div>
+
+                  <h3>{listing.name}</h3>
+
+                  <p className="agri-listing-description">
+                    {listing.description}
+                  </p>
+
+                  <div className="agri-listing-divider"></div>
+
+                  <div className="agri-listing-footer">
+                    <div>
+                      <span className="agri-price-label">Starting price</span>
+
+                      <p className="agri-listing-price">
+                        KSh {listing.price.toLocaleString("en-KE")}
+                        <span> / {listing.unit}</span>
+                      </p>
+                    </div>
+
+                    <Link
+                      to="/listings"
+                      className="agri-listing-button"
+                    >
+                      View Listings
+                      <span aria-hidden="true"> →</span>
+                    </Link>
+                  </div>
+
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+
+        {/* View all listings */}
+        <div className="text-center mt-5">
+          <Link to="/listings" className="agri-view-all-button">
+            Explore All Listings
+            <span aria-hidden="true"> →</span>
+          </Link>
+        </div>
+
       </div>
     </section>
   );
