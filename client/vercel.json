@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://agrismart-project-chi.vercel.app/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
