@@ -12,12 +12,9 @@ function MyListings() {
   useEffect(() => {
     const fetchMyListings = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:5000/api/listings/mine",
-          {
-            credentials: "include",
-          }
-        );
+        const response = await fetch("/api/listings/mine", {
+          credentials: "include",
+        });
 
         const data = await response.json();
 
@@ -40,7 +37,7 @@ function MyListings() {
   // Delete a listing.
   const handleDelete = async (listingId) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this listing?"
+      "Are you sure you want to delete this listing?",
     );
 
     if (!confirmed) return;
@@ -50,13 +47,10 @@ function MyListings() {
     setSuccessMessage("");
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/listings/${listingId}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        }
-      );
+      const response = await fetch(`/api/listings/${listingId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
 
       const data = await response.json();
 
@@ -66,7 +60,7 @@ function MyListings() {
 
       // Remove the deleted listing from the displayed list.
       setListings((currentListings) =>
-        currentListings.filter((listing) => listing._id !== listingId)
+        currentListings.filter((listing) => listing._id !== listingId),
       );
 
       setSuccessMessage("Listing deleted successfully.");
@@ -111,7 +105,8 @@ function MyListings() {
       {!isLoading && !errorMessage && (
         <div className="mb-4">
           <h5>
-            Total Listings: <span className="text-success">{listings.length}</span>
+            Total Listings:{" "}
+            <span className="text-success">{listings.length}</span>
           </h5>
         </div>
       )}
@@ -169,9 +164,7 @@ function MyListings() {
 
                   <h5 className="card-title">{listing.type}</h5>
 
-                  <p className="card-text text-muted">
-                    {listing.description}
-                  </p>
+                  <p className="card-text text-muted">{listing.description}</p>
 
                   <p className="mb-1">
                     <strong>Price:</strong> KSh {listing.price} / {listing.unit}

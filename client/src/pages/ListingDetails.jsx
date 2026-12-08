@@ -1,10 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./ListingDetails.css";
 
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = "";
 
 function ListingDetails() {
   const { id } = useParams();
@@ -35,10 +34,9 @@ function ListingDetails() {
       setImageError(false);
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/listings/${id}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${API_BASE_URL}/api/listings/${id}`, {
+          signal: controller.signal,
+        });
 
         const data = await response.json();
 
@@ -52,7 +50,7 @@ function ListingDetails() {
 
         console.error("Fetching listing details failed:", error);
         setErrorMessage(
-          error.message || "Something went wrong while loading this listing."
+          error.message || "Something went wrong while loading this listing.",
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -87,21 +85,18 @@ function ListingDetails() {
     setEnquiryError("");
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/enquiries`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            listingId: id,
-            message: message.trim(),
-            requestedQuantity: quantity,
-          }),
-        }
-      );
+      const response = await fetch(`${API_BASE_URL}/api/enquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          listingId: id,
+          message: message.trim(),
+          requestedQuantity: quantity,
+        }),
+      });
 
       const data = await response.json();
 
@@ -110,7 +105,7 @@ function ListingDetails() {
       }
 
       setEnquiryMessage(
-        "Your enquiry has been submitted successfully! The farmer can now review your request."
+        "Your enquiry has been submitted successfully! The farmer can now review your request.",
       );
 
       setMessage("");
@@ -118,7 +113,7 @@ function ListingDetails() {
     } catch (error) {
       console.error("Enquiry submission failed:", error);
       setEnquiryError(
-        error.message || "Something went wrong. Please try again."
+        error.message || "Something went wrong. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -176,9 +171,7 @@ function ListingDetails() {
       <main className="container py-5">
         <div className="listing-state">
           <h1 className="h4">Listing not found</h1>
-          <p className="text-muted">
-            This listing may no longer be available.
-          </p>
+          <p className="text-muted">This listing may no longer be available.</p>
           <Link to="/listings" className="listing-primary-button">
             Browse listings
           </Link>
@@ -204,22 +197,19 @@ function ListingDetails() {
   const listingLocation = listing.location || "Location not provided";
 
   const farmerName = listing.farmer?.name || "Farmer information unavailable";
-  const farmerLocation =
-    listing.farmer?.location || listingLocation;
+  const farmerLocation = listing.farmer?.location || listingLocation;
 
   const isBuyer = user?.role === "buyer";
 
   return (
     <main className="listing-details-page">
       <div className="container py-4 py-lg-5">
-
         {/* Back navigation */}
         <Link to="/listings" className="listing-back-link">
           <span aria-hidden="true">←</span> Back to marketplace
         </Link>
 
         <div className="row g-4 g-lg-5 mt-2">
-
           {/* Listing image */}
           <div className="col-lg-6">
             <div className="listing-details-image-wrapper">
@@ -246,14 +236,11 @@ function ListingDetails() {
           {/* Listing information */}
           <div className="col-lg-6">
             <div className="listing-details-content">
-
               <span className="listing-details-category">
                 {listingCategory}
               </span>
 
-              <h1 className="listing-details-title">
-                {listingTitle}
-              </h1>
+              <h1 className="listing-details-title">{listingTitle}</h1>
 
               <p className="listing-details-description">
                 {listing.description || "No description provided."}
@@ -320,8 +307,8 @@ function ListingDetails() {
                     <span>INTERESTED IN THIS PRODUCT?</span>
                     <h2>Send an enquiry</h2>
                     <p>
-                      Let the farmer know what you need. You can discuss
-                      pricing and other details after they respond.
+                      Let the farmer know what you need. You can discuss pricing
+                      and other details after they respond.
                     </p>
                   </div>
 
@@ -339,10 +326,7 @@ function ListingDetails() {
 
                   <form onSubmit={handleEnquirySubmit}>
                     <div className="mb-3">
-                      <label
-                        htmlFor="requestedQuantity"
-                        className="form-label"
-                      >
+                      <label htmlFor="requestedQuantity" className="form-label">
                         Requested quantity ({listingUnit})
                       </label>
 
@@ -378,9 +362,7 @@ function ListingDetails() {
                         rows="4"
                         maxLength="1000"
                         value={message}
-                        onChange={(event) =>
-                          setMessage(event.target.value)
-                        }
+                        onChange={(event) => setMessage(event.target.value)}
                         placeholder="Tell the farmer what you are interested in..."
                         required
                       />
@@ -414,10 +396,11 @@ function ListingDetails() {
               {!user && (
                 <div className="listing-role-notice">
                   <p>Interested in this listing?</p>
-                  <Link to="/login">Sign in as a buyer to send an enquiry.</Link>
+                  <Link to="/login">
+                    Sign in as a buyer to send an enquiry.
+                  </Link>
                 </div>
               )}
-
             </div>
           </div>
         </div>

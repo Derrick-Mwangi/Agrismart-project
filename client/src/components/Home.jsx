@@ -1,8 +1,8 @@
 
 import { Link } from "react-router-dom";
 
-const img =
-  "http://localhost:5000/images/A_pile_of_straw_after_extracting_grains.jpg";
+
+  const img = "/images/A_pile_of_straw_after_extracting_grains.jpg";
 
 function Home() {
   return (

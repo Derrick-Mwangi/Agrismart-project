@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -48,29 +47,26 @@ function Register() {
     try {
       setIsSubmitting(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
-            phone: formData.phone,
-            location: formData.location,
-            role: formData.role,
-          }),
-        }
-      );
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          phone: formData.phone,
+          location: formData.location,
+          role: formData.role,
+        }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Registration failed. Please try again."
+          data.message || "Registration failed. Please try again.",
         );
       }
 
@@ -95,14 +91,11 @@ function Register() {
         <div className="col-md-8 col-lg-6">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4 p-md-5">
-
-              <h2 className="text-center mb-2">
-                Create Your Account
-              </h2>
+              <h2 className="text-center mb-2">Create Your Account</h2>
 
               <p className="text-muted text-center mb-4">
-                Join AgriSmart and become part of the agricultural
-                waste marketplace.
+                Join AgriSmart and become part of the agricultural waste
+                marketplace.
               </p>
 
               {errorMessage && (
@@ -112,7 +105,6 @@ function Register() {
               )}
 
               <form onSubmit={handleSubmit}>
-
                 {/* Full name */}
                 <div className="mb-3">
                   <label htmlFor="name" className="form-label">
@@ -206,79 +198,74 @@ function Register() {
 
                 {/* Password */}
                 <div className="mb-4">
-                    <label htmlFor="password" className="form-label">
-                      Password
-                    </label>
+                  <label htmlFor="password" className="form-label">
+                    Password
+                  </label>
 
-                    <div className="input-group">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        className="form-control"
-                        id="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        placeholder="Create a password"
-                        required
-                      />
+                  <div className="input-group">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      className="form-control"
+                      id="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Create a password"
+                      required
+                    />
 
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={() => setShowPassword((previous) => !previous)}
-                      >
-                        {showPassword ? "Hide" : "Show"}
-                      </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={() => setShowPassword((previous) => !previous)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
                 {/* Confirm password */}
-               <div className="mb-4">
-                    <label htmlFor="confirmPassword" className="form-label">
-                      Confirm Password
-                    </label>
+                <div className="mb-4">
+                  <label htmlFor="confirmPassword" className="form-label">
+                    Confirm Password
+                  </label>
 
-                    <div className="input-group">
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        className="form-control"
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        placeholder="Enter your password again"
-                        required
-                      />
+                  <div className="input-group">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      className="form-control"
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="Enter your password again"
+                      required
+                    />
 
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={() =>
-                          setShowConfirmPassword((previous) => !previous)
-                        }
-                      >
-                        {showConfirmPassword ? "Hide" : "Show"}
-                      </button>
-              </div>
-            </div>
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={() =>
+                        setShowConfirmPassword((previous) => !previous)
+                      }
+                    >
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
 
                 <button
                   type="submit"
                   className="btn btn-success w-100"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting
-                    ? "Creating Account..."
-                    : "Create Account"}
+                  {isSubmitting ? "Creating Account..." : "Create Account"}
                 </button>
-
               </form>
 
               <p className="text-center mt-4 mb-0">
-                Already have an account?{" "}
-                <Link to="/login">Log in</Link>
+                Already have an account? <Link to="/login">Log in</Link>
               </p>
-
             </div>
           </div>
         </div>

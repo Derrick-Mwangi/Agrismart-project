@@ -2,27 +2,24 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 const initialFormData = {
-  type:"",
-  category:"",
-  description:"",
-  price:"",
-  unit:"",
-  location:"",
-}
-
-
-
+  type: "",
+  category: "",
+  description: "",
+  price: "",
+  unit: "",
+  location: "",
+};
 
 function CreateListing() {
   const imageInputRef = useRef(null);
-  
+
   // const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage,setErrorMessage] = useState("");
-  
+  const [errorMessage, setErrorMessage] = useState("");
+
   const [formData, setFormData] = useState(initialFormData);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,16 +51,16 @@ function CreateListing() {
       return;
     }
 
-     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
-    event.target.value = "";
-    setImageFile(null);
-    setImagePreview("");
-    setErrorMessage("Only JPEG, PNG, and WEBP image formats are allowed.");
-    
-    return;
-  }
+      event.target.value = "";
+      setImageFile(null);
+      setImagePreview("");
+      setErrorMessage("Only JPEG, PNG, and WEBP image formats are allowed.");
+
+      return;
+    }
     setImageFile(file);
 
     const previewUrl = URL.createObjectURL(file);
@@ -71,34 +68,32 @@ function CreateListing() {
     setImagePreview(previewUrl);
   };
 
- 
   const resetForm = () => {
     setFormData(initialFormData);
 
     setImageFile(null);
     setImagePreview("");
 
-    if(imageInputRef.current) {
+    if (imageInputRef.current) {
       imageInputRef.current.value = "";
     }
   };
 
-  const handleSubmit = async(event) =>{
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-
-   //setSuccessMessage("");
-   setErrorMessage("");
+    //setSuccessMessage("");
+    setErrorMessage("");
 
     //Make sure an image has been selected
-    if(!imageFile) {
+    if (!imageFile) {
       setErrorMessage("Please select an image for your listing.");
       return;
     }
 
     //Validate the price
-    if ( 
-      Number(formData.price) < 0 || 
+    if (
+      Number(formData.price) < 0 ||
       !Number.isFinite(Number(formData.price))
     ) {
       setErrorMessage("Please enter a valid price.");
@@ -119,56 +114,48 @@ function CreateListing() {
     try {
       setIsSubmitting(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/listings",
-        {
-            method: "POST",
-            credentials: "include",
-            body: listingData,
-        }
-      );
+      const response = await fetch("/api/listings", {
+        method: "POST",
+        credentials: "include",
+        body: listingData,
+      });
 
       const contentType = response.headers.get("content-type") || "";
       if (!contentType.includes("application/json")) {
         throw new Error(
-          `The server returned an unexpected response (HTTP ${response.status}). Please check that the backend is running and try again.`
+          `The server returned an unexpected response (HTTP ${response.status}). Please check that the backend is running and try again.`,
         );
       }
 
       const result = await response.json();
 
-      if (!response.ok ) {
+      if (!response.ok) {
         throw new Error(result.message || "Failed to create listing.");
       }
 
-
-
-      console.log("Created listing:" , result.listing);
+      console.log("Created listing:", result.listing);
 
       resetForm();
 
       navigate("/listings", {
         state: {
-          successMessage: "Your waste listing was published successfully!"
+          successMessage: "Your waste listing was published successfully!",
         },
       });
-    } catch(error) {
-      console.error("Submission error:" ,error);
+    } catch (error) {
+      console.error("Submission error:", error);
 
-       setErrorMessage(
-        error.message || "Something went wrong. Please try again."
-       );
-
+      setErrorMessage(
+        error.message || "Something went wrong. Please try again.",
+      );
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className="container mt-5 mb-5">
       <h1>Create a Waste Listing</h1>
-
-      
 
       {errorMessage && (
         <div className="alert alert-danger" role="alert">
@@ -297,13 +284,13 @@ function CreateListing() {
           )}
         </div>
 
-        <button 
-            type="submit"
-            className="btn btn-success"
-            disabled={isSubmitting}
-            >
-              {isSubmitting ? "Submitting..." : "Create Listing"}
-         </button>
+        <button
+          type="submit"
+          className="btn btn-success"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Submitting..." : "Create Listing"}
+        </button>
       </form>
     </div>
   );

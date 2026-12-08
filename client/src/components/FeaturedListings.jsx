@@ -5,8 +5,7 @@ const featuredListings = [
   {
     id: 1,
     name: "Maize Stalks",
-    image:
-      "http://localhost:5000/images/Maize_stalks_-_geograph.org.uk_-_5359105.jpg",
+    image: "/images/Maize_stalks_-_geograph.org.uk_-_5359105.jpg",
     alt: "Maize stalks after harvesting",
     description:
       "Agricultural maize stalks available for livestock bedding and fuel.",
@@ -18,7 +17,7 @@ const featuredListings = [
   {
     id: 2,
     name: "Coffee Husks",
-    image: "http://localhost:5000/images/Coffee_husks.JPG",
+   image: "/images/Coffee_husks.JPG",
     alt: "Coffee husks",
     description:
       "Coffee processing by-products suitable for biofuel and composting.",
@@ -30,8 +29,7 @@ const featuredListings = [
   {
     id: 3,
     name: "Cow Manure",
-    image:
-      "http://localhost:5000/images/Cow_and_Buffalo_Dung_As_Manure.jpg",
+    image: "/images/Cow_and_Buffalo_Dung_As_Manure.jpg",
     alt: "Cow manure used as agricultural fertilizer",
     description:
       "Organic cow manure available for soil improvement and composting.",

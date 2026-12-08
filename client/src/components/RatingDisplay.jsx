@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 
-const RATING_API_URL = "http://localhost:5000/api/ratings";
+const RATING_API_URL = "/api/ratings";
 
 function RatingDisplay({ userId }) {
   const [ratingData, setRatingData] = useState(null);
@@ -17,10 +16,9 @@ function RatingDisplay({ userId }) {
       try {
         setError("");
 
-        const response = await fetch(
-          `${RATING_API_URL}/user/${userId}`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`${RATING_API_URL}/user/${userId}`, {
+          signal: controller.signal,
+        });
 
         const data = await response.json();
 
@@ -47,34 +45,20 @@ function RatingDisplay({ userId }) {
 
   if (!userId) {
     return (
-      <p className="text-muted small mb-0">
-        Rating information unavailable.
-      </p>
+      <p className="text-muted small mb-0">Rating information unavailable.</p>
     );
   }
 
   if (isLoading) {
-    return (
-      <p className="text-muted small mb-0">
-        Loading ratings...
-      </p>
-    );
+    return <p className="text-muted small mb-0">Loading ratings...</p>;
   }
 
   if (error) {
-    return (
-      <p className="text-danger small mb-0">
-        {error}
-      </p>
-    );
+    return <p className="text-danger small mb-0">{error}</p>;
   }
 
   if (!ratingData || ratingData.totalReviews === 0) {
-    return (
-      <p className="text-muted small mb-0">
-        No reviews yet.
-      </p>
-    );
+    return <p className="text-muted small mb-0">No reviews yet.</p>;
   }
 
   return (
@@ -85,9 +69,7 @@ function RatingDisplay({ userId }) {
           {"☆".repeat(5 - Math.round(ratingData.averageRating))}
         </span>
 
-        <strong>
-          {ratingData.averageRating.toFixed(1)}/5
-        </strong>
+        <strong>{ratingData.averageRating.toFixed(1)}/5</strong>
 
         <span className="text-muted small">
           ({ratingData.totalReviews} reviews)
@@ -109,9 +91,7 @@ function RatingDisplay({ userId }) {
             </div>
 
             {rating.comment && (
-              <p className="text-muted small mb-0">
-                {rating.comment}
-              </p>
+              <p className="text-muted small mb-0">{rating.comment}</p>
             )}
           </div>
         ))}

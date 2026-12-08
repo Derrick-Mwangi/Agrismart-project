@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
@@ -28,7 +27,7 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/enquiries/${enquiry._id}/${endpoint}`,
+        `/api/enquiries/${enquiry._id}/${endpoint}`,
         {
           method: "PATCH",
           headers: {
@@ -36,7 +35,7 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
           },
           credentials: "include",
           body: JSON.stringify(body),
-        }
+        },
       );
 
       const data = await response.json();
@@ -65,20 +64,17 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
       setErrorMessage("");
       setSuccessMessage("");
 
-      const response = await fetch(
-        `http://localhost:5000/api/enquiries/${enquiry._id}/offer`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            pricePerUnit: Number(pricePerUnit),
-            message,
-          }),
-        }
-      );
+      const response = await fetch(`/api/enquiries/${enquiry._id}/offer`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          pricePerUnit: Number(pricePerUnit),
+          message,
+        }),
+      });
 
       const data = await response.json();
 
@@ -135,10 +131,7 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
           <h6 className="fw-bold">Offer History</h6>
 
           {offerHistory.map((offer, index) => (
-            <div
-              key={offer._id || index}
-              className="bg-light rounded p-3 mb-2"
-            >
+            <div key={offer._id || index} className="bg-light rounded p-3 mb-2">
               <div className="d-flex justify-content-between flex-wrap gap-2">
                 <strong>
                   {offer.offeredBy?.role ||
@@ -148,9 +141,7 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
                       : "Farmer")}
                 </strong>
 
-                <span className="badge bg-secondary">
-                  {offer.response}
-                </span>
+                <span className="badge bg-secondary">{offer.response}</span>
               </div>
 
               <h5 className="text-success mt-2 mb-1">
@@ -158,9 +149,7 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
                 {enquiry.listing?.unit || "unit"}
               </h5>
 
-              {offer.message && (
-                <p className="mb-1">{offer.message}</p>
-              )}
+              {offer.message && <p className="mb-1">{offer.message}</p>}
 
               <small className="text-muted">
                 {formatDate(offer.createdAt)}
@@ -174,15 +163,13 @@ function OfferNegotiation({ enquiry, role, onEnquiryUpdated }) {
         <div className="alert alert-success">
           <strong>Price agreed!</strong>
           <p className="mb-1">
-            Agreed price: KSh{" "}
-            {Number(enquiry.agreedPrice).toLocaleString()} per{" "}
+            Agreed price: KSh {Number(enquiry.agreedPrice).toLocaleString()} per{" "}
             {enquiry.listing?.unit || "unit"}.
           </p>
           <p className="mb-0">
             Estimated total: KSh{" "}
             {(
-              Number(enquiry.agreedPrice) *
-              Number(enquiry.requestedQuantity)
+              Number(enquiry.agreedPrice) * Number(enquiry.requestedQuantity)
             ).toLocaleString()}
           </p>
         </div>

@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -16,13 +15,10 @@ export function AuthProvider({ children }) {
   // Check whether the user already has a valid session.
   const verifyAuth = useCallback(async () => {
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/verify",
-        {
-          method: "GET",
-          credentials: "include",
-        }
-      );
+      const response = await fetch("/api/auth/verify", {
+        method: "GET",
+        credentials: "include",
+      });
 
       if (!response.ok) {
         setUser(null);
@@ -55,17 +51,14 @@ export function AuthProvider({ children }) {
 
   // Log in and update the shared authentication state.
   const login = async (email, password) => {
-    const response = await fetch(
-      "http://localhost:5000/api/auth/login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      }
-    );
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    });
 
     const data = await response.json();
 
@@ -78,13 +71,10 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    const response = await fetch(
-      "http://localhost:5000/api/auth/logout",
-      {
-        method: "POST",
-        credentials: "include",
-      }
-    );
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
 
     const data = await response.json();
 
@@ -104,11 +94,7 @@ export function AuthProvider({ children }) {
     verifyAuth,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // Custom hook for accessing authentication state.

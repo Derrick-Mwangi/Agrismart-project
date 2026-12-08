@@ -1,13 +1,12 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import RatingDisplay from "../components/RatingDisplay";
 import DeliveryProgress from "../components/DeliveryProgress";
 import "./GetTransport.css";
 
-const API_URL = "http://localhost:5000/api/deliveries";
-const ENQUIRY_API_URL = "http://localhost:5000/api/enquiries";
-const RATING_API_URL = "http://localhost:5000/api/ratings";
+const API_URL = "/api/deliveries";
+const ENQUIRY_API_URL = "/api/enquiries";
+const RATING_API_URL = "/api/ratings";
 
 const nextStatus = {
   accepted: "picked_up",
@@ -16,9 +15,9 @@ const nextStatus = {
 };
 
 const formatStatus = (status) =>
-  status.replaceAll("_", " ").replace(/\b\w/g, (letter) =>
-    letter.toUpperCase()
-  );
+  status
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 function GetTransport() {
   const { user, isAuthLoading } = useAuth();
@@ -101,7 +100,7 @@ function GetTransport() {
 
       if (!availableResponse.ok) {
         throw new Error(
-          availableData.message || "Could not load available deliveries."
+          availableData.message || "Could not load available deliveries.",
         );
       }
 
@@ -177,12 +176,7 @@ function GetTransport() {
     return () => {
       isCurrent = false;
     };
-  }, [
-    isAuthLoading,
-    role,
-    fetchDeliveries,
-    fetchBuyerEnquiries,
-  ]);
+  }, [isAuthLoading, role, fetchDeliveries, fetchBuyerEnquiries]);
 
   // Handle changes in the delivery request form.
   const handleDeliveryFormChange = (event) => {
@@ -203,18 +197,10 @@ function GetTransport() {
       text: "",
     });
 
-    const {
-      enquiryId,
-      pickupLocation,
-      destination,
-      transportPrice,
-    } = deliveryForm;
+    const { enquiryId, pickupLocation, destination, transportPrice } =
+      deliveryForm;
 
-    if (
-      !enquiryId ||
-      !pickupLocation.trim() ||
-      !destination.trim()
-    ) {
+    if (!enquiryId || !pickupLocation.trim() || !destination.trim()) {
       setDeliveryMessage({
         type: "danger",
         text: "Please complete all delivery details.",
@@ -224,13 +210,12 @@ function GetTransport() {
     }
 
     const selectedEnquiry = buyerEnquiries.find(
-      (enquiry) => enquiry._id === enquiryId
+      (enquiry) => enquiry._id === enquiryId,
     );
 
     const alreadyHasDelivery = deliveries.some(
       (delivery) =>
-        String(delivery.enquiry?._id || delivery.enquiry) ===
-        String(enquiryId)
+        String(delivery.enquiry?._id || delivery.enquiry) === String(enquiryId),
     );
 
     if (
@@ -280,9 +265,7 @@ function GetTransport() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Could not create delivery request."
-        );
+        throw new Error(data.message || "Could not create delivery request.");
       }
 
       setDeliveryMessage({
@@ -401,9 +384,7 @@ function GetTransport() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Could not update delivery status."
-        );
+        throw new Error(data.message || "Could not update delivery status.");
       }
 
       setActionMessage("Delivery status updated successfully.");
@@ -511,9 +492,7 @@ function GetTransport() {
               [ratingKey]: event.target.value,
             }))
           }
-          disabled={
-            message?.type === "success" || message?.type === "info"
-          }
+          disabled={message?.type === "success" || message?.type === "info"}
         >
           <option value="">Select stars</option>
           <option value="5">5 - Excellent</option>
@@ -540,16 +519,11 @@ function GetTransport() {
               [ratingKey]: event.target.value,
             }))
           }
-          disabled={
-            message?.type === "success" || message?.type === "info"
-          }
+          disabled={message?.type === "success" || message?.type === "info"}
         />
 
         {message && (
-          <div
-            className={`alert alert-${message.type} py-2`}
-            role="status"
-          >
+          <div className={`alert alert-${message.type} py-2`} role="status">
             {message.text}
           </div>
         )}
@@ -599,7 +573,7 @@ function GetTransport() {
     const alreadyHasDelivery = deliveries.some(
       (delivery) =>
         String(delivery.enquiry?._id || delivery.enquiry) ===
-        String(enquiry._id)
+        String(enquiry._id),
     );
 
     return (
@@ -631,7 +605,9 @@ function GetTransport() {
       const matchesSearch =
         !searchTerm ||
         searchableFields.some((field) =>
-          String(field || "").toLowerCase().includes(searchTerm)
+          String(field || "")
+            .toLowerCase()
+            .includes(searchTerm),
         );
 
       const matchesStatus =
@@ -643,9 +619,7 @@ function GetTransport() {
       const dateA = new Date(a.createdAt || 0).getTime();
       const dateB = new Date(b.createdAt || 0).getTime();
 
-      return dateSort === "newest"
-        ? dateB - dateA
-        : dateA - dateB;
+      return dateSort === "newest" ? dateB - dateA : dateA - dateB;
     });
 
   // Driver dashboard summary calculations.
@@ -659,24 +633,22 @@ function GetTransport() {
     {
       label: "Assigned",
       count: deliveries.filter((delivery) =>
-        ["accepted", "picked_up"].includes(delivery.status)
+        ["accepted", "picked_up"].includes(delivery.status),
       ).length,
       icon: "bi-truck",
       color: "assigned",
     },
     {
       label: "In Transit",
-      count: deliveries.filter(
-        (delivery) => delivery.status === "in_transit"
-      ).length,
+      count: deliveries.filter((delivery) => delivery.status === "in_transit")
+        .length,
       icon: "bi-geo-alt",
       color: "transit",
     },
     {
       label: "Completed",
-      count: deliveries.filter(
-        (delivery) => delivery.status === "delivered"
-      ).length,
+      count: deliveries.filter((delivery) => delivery.status === "delivered")
+        .length,
       icon: "bi-check-circle",
       color: "completed",
     },
@@ -684,38 +656,35 @@ function GetTransport() {
 
   // Buyer dashboard summary calculations
 
-const buyerFarmerStats = [
-  {
-    label: "Total Deliveries",
-    count: deliveries.length,
-    icon: "bi-box-seam",
-    color: "available",
-  },
-  {
-    label: "In Transit",
-    count: deliveries.filter(
-      (delivery) => delivery.status === "in_transit"
-    ).length,
-    icon: "bi-truck",
-    color: "transit",
-  },
-  {
-    label: "Awaiting Driver",
-    count: deliveries.filter(
-      (delivery) => delivery.status === "pending"
-    ).length,
-    icon: "bi-clock",
-    color: "assigned",
-  },
-  {
-    label: "Delivered",
-    count: deliveries.filter(
-      (delivery) => delivery.status === "delivered"
-    ).length,
-    icon: "bi-check-circle",
-    color: "completed",
-  },
-];
+  const buyerFarmerStats = [
+    {
+      label: "Total Deliveries",
+      count: deliveries.length,
+      icon: "bi-box-seam",
+      color: "available",
+    },
+    {
+      label: "In Transit",
+      count: deliveries.filter((delivery) => delivery.status === "in_transit")
+        .length,
+      icon: "bi-truck",
+      color: "transit",
+    },
+    {
+      label: "Awaiting Driver",
+      count: deliveries.filter((delivery) => delivery.status === "pending")
+        .length,
+      icon: "bi-clock",
+      color: "assigned",
+    },
+    {
+      label: "Delivered",
+      count: deliveries.filter((delivery) => delivery.status === "delivered")
+        .length,
+      icon: "bi-check-circle",
+      color: "completed",
+    },
+  ];
 
   // Reusable delivery search and filter controls.
   const renderDeliveryFilters = () => (
@@ -811,26 +780,26 @@ const buyerFarmerStats = [
     </div>
   );
 
-const renderSummaryCards = (stats) => {
-  return (
-    <div className="row g-3 dashboard-summary mb-4">
-      {stats.map((stat) => (
-        <div className="col-6 col-lg-3" key={stat.label}>
-          <div className={`driver-stat-card ${stat.color}`}>
-            <div className="driver-stat-icon">
-              <i className={`bi ${stat.icon}`}></i>
-            </div>
+  const renderSummaryCards = (stats) => {
+    return (
+      <div className="row g-3 dashboard-summary mb-4">
+        {stats.map((stat) => (
+          <div className="col-6 col-lg-3" key={stat.label}>
+            <div className={`driver-stat-card ${stat.color}`}>
+              <div className="driver-stat-icon">
+                <i className={`bi ${stat.icon}`}></i>
+              </div>
 
-            <div>
-              <p className="driver-stat-label">{stat.label}</p>
-              <h3 className="driver-stat-count">{stat.count}</h3>
+              <div>
+                <p className="driver-stat-label">{stat.label}</p>
+                <h3 className="driver-stat-count">{stat.count}</h3>
+              </div>
             </div>
           </div>
-        </div>
-      ))}
-    </div>
-  );
-};
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="container py-5">
@@ -902,8 +871,8 @@ const renderSummaryCards = (stats) => {
               <h4 className="fw-bold mb-3">Request Transport</h4>
 
               <p className="text-muted">
-                Select a purchase with an agreed price and provide the
-                transport details.
+                Select a purchase with an agreed price and provide the transport
+                details.
               </p>
 
               {deliveryMessage.text && (
@@ -932,9 +901,7 @@ const renderSummaryCards = (stats) => {
                       onChange={handleDeliveryFormChange}
                       required
                     >
-                      <option value="">
-                        Select an agreed purchase
-                      </option>
+                      <option value="">Select an agreed purchase</option>
 
                       {eligibleEnquiries.map((enquiry) => (
                         <option key={enquiry._id} value={enquiry._id}>
@@ -949,9 +916,8 @@ const renderSummaryCards = (stats) => {
 
                     {eligibleEnquiries.length === 0 && (
                       <div className="form-text">
-                        No eligible purchases found. A purchase must be
-                        accepted and have an agreed price before requesting
-                        transport.
+                        No eligible purchases found. A purchase must be accepted
+                        and have an agreed price before requesting transport.
                       </div>
                     )}
                   </div>
@@ -1013,8 +979,7 @@ const renderSummaryCards = (stats) => {
                     type="submit"
                     className="btn btn-success w-100"
                     disabled={
-                      isSubmittingDelivery ||
-                      eligibleEnquiries.length === 0
+                      isSubmittingDelivery || eligibleEnquiries.length === 0
                     }
                   >
                     {isSubmittingDelivery
@@ -1087,16 +1052,12 @@ const renderSummaryCards = (stats) => {
 
                       <RatingDisplay userId={delivery.farmer?._id} />
 
-                      <h6 className="fw-bold mt-3">
-                        Driver information
-                      </h6>
+                      <h6 className="fw-bold mt-3">Driver information</h6>
 
                       {delivery.driver ? (
                         <>
                           <p className="mb-1">{delivery.driver.name}</p>
-                          <p className="text-muted">
-                            {delivery.driver.phone}
-                          </p>
+                          <p className="text-muted">{delivery.driver.phone}</p>
                           <RatingDisplay userId={delivery.driver?._id} />
                         </>
                       ) : (
@@ -1110,14 +1071,14 @@ const renderSummaryCards = (stats) => {
                           {renderRatingForm(
                             delivery._id,
                             delivery.farmer,
-                            "Farmer"
+                            "Farmer",
                           )}
 
                           {delivery.driver &&
                             renderRatingForm(
                               delivery._id,
                               delivery.driver,
-                              "Driver"
+                              "Driver",
                             )}
                         </>
                       )}
@@ -1188,16 +1149,12 @@ const renderSummaryCards = (stats) => {
 
                       <RatingDisplay userId={delivery.buyer?._id} />
 
-                      <h6 className="fw-bold mt-3">
-                        Driver information
-                      </h6>
+                      <h6 className="fw-bold mt-3">Driver information</h6>
 
                       {delivery.driver ? (
                         <>
                           <p className="mb-1">{delivery.driver.name}</p>
-                          <p className="text-muted">
-                            {delivery.driver.phone}
-                          </p>
+                          <p className="text-muted">{delivery.driver.phone}</p>
                           <RatingDisplay userId={delivery.driver?._id} />
                         </>
                       ) : (
@@ -1207,11 +1164,7 @@ const renderSummaryCards = (stats) => {
                       )}
 
                       {delivery.status === "delivered" &&
-                        renderRatingForm(
-                          delivery._id,
-                          delivery.buyer,
-                          "Buyer"
-                        )}
+                        renderRatingForm(delivery._id, delivery.buyer, "Buyer")}
                     </div>
                   </div>
                 </div>
@@ -1276,8 +1229,7 @@ const renderSummaryCards = (stats) => {
 
                         <p>
                           <strong>Transport payment:</strong> KSh{" "}
-                          {delivery.transportPrice?.toLocaleString() ??
-                            "N/A"}
+                          {delivery.transportPrice?.toLocaleString() ?? "N/A"}
                         </p>
 
                         <p>
@@ -1307,9 +1259,7 @@ const renderSummaryCards = (stats) => {
 
           {/* ASSIGNED DELIVERIES */}
           <section>
-            <h3 className="fw-bold mb-3">
-              My Assigned Deliveries
-            </h3>
+            <h3 className="fw-bold mb-3">My Assigned Deliveries</h3>
 
             {renderDeliveryFilters()}
 
@@ -1347,8 +1297,7 @@ const renderSummaryCards = (stats) => {
 
                         <p>
                           <strong>Transport payment:</strong> KSh{" "}
-                          {delivery.transportPrice?.toLocaleString() ??
-                            "N/A"}
+                          {delivery.transportPrice?.toLocaleString() ?? "N/A"}
                         </p>
 
                         <p>
@@ -1367,7 +1316,7 @@ const renderSummaryCards = (stats) => {
                             onClick={() =>
                               handleStatusUpdate(
                                 delivery._id,
-                                nextStatus[delivery.status]
+                                nextStatus[delivery.status],
                               )
                             }
                             disabled={Boolean(activeRequest)}
@@ -1375,7 +1324,7 @@ const renderSummaryCards = (stats) => {
                             {activeRequest === delivery._id
                               ? "Updating..."
                               : `Mark as ${formatStatus(
-                                  nextStatus[delivery.status]
+                                  nextStatus[delivery.status],
                                 )}`}
                           </button>
                         )}
@@ -1391,7 +1340,7 @@ const renderSummaryCards = (stats) => {
                           renderRatingForm(
                             delivery._id,
                             delivery.buyer,
-                            "Buyer"
+                            "Buyer",
                           )}
                       </div>
                     </div>

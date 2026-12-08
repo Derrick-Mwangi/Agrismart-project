@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import OfferNegotiation from "../components/OfferNegotiation";
@@ -14,19 +13,14 @@ function MyEnquiries() {
         setIsLoading(true);
         setErrorMessage("");
 
-        const response = await fetch(
-          "http://localhost:5000/api/enquiries/buyer",
-          {
-            credentials: "include",
-          }
-        );
+        const response = await fetch("/api/enquiries/buyer", {
+          credentials: "include",
+        });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to retrieve your enquiries."
-          );
+          throw new Error(data.message || "Failed to retrieve your enquiries.");
         }
 
         setEnquiries(data.enquiries || []);
@@ -65,13 +59,13 @@ function MyEnquiries() {
     );
   }
 
-
   const handleEnquiryUpdated = (updatedEnquiry) => {
     setEnquiries((currentEnquiries) =>
-      currentEnquiries.map((enquiry)=>
-        enquiry._id === updatedEnquiry._id ? {...enquiry, ...updatedEnquiry}
-      : enquiry
-     )
+      currentEnquiries.map((enquiry) =>
+        enquiry._id === updatedEnquiry._id
+          ? { ...enquiry, ...updatedEnquiry }
+          : enquiry,
+      ),
     );
   };
 
@@ -118,9 +112,7 @@ function MyEnquiries() {
                       </p>
                     </div>
 
-                    <span
-                      className={`badge ${getStatusClass(enquiry.status)}`}
-                    >
+                    <span className={`badge ${getStatusClass(enquiry.status)}`}>
                       {enquiry.status}
                     </span>
                   </div>
@@ -188,8 +180,8 @@ function MyEnquiries() {
 
                   {enquiry.status === "accepted" && (
                     <p className="text-success small mt-3 mb-0">
-                      The farmer has accepted your enquiry. You can proceed
-                      to discuss the purchase.
+                      The farmer has accepted your enquiry. You can proceed to
+                      discuss the purchase.
                     </p>
                   )}
 
@@ -203,7 +195,7 @@ function MyEnquiries() {
                     enquiry={enquiry}
                     role="buyer"
                     onEnquiryUpdated={handleEnquiryUpdated}
-                    />
+                  />
                 </div>
               </div>
             </div>

@@ -1,9 +1,8 @@
-
 import { useEffect, useMemo, useState } from "react";
 import OfferNegotiation from "../components/OfferNegotiation";
 import "./FarmerEnquiries.css";
 
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = "";
 
 const statusOptions = [
   { value: "all", label: "All enquiries" },
@@ -58,32 +57,23 @@ function FarmerEnquiries() {
       setErrorMessage("");
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/enquiries/farmer`,
-          {
-            credentials: "include",
-            signal: controller.signal,
-          }
-        );
+        const response = await fetch(`${API_BASE_URL}/api/enquiries/farmer`, {
+          credentials: "include",
+          signal: controller.signal,
+        });
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to retrieve enquiries."
-          );
+          throw new Error(data.message || "Failed to retrieve enquiries.");
         }
 
-        setEnquiries(
-          Array.isArray(data.enquiries) ? data.enquiries : []
-        );
+        setEnquiries(Array.isArray(data.enquiries) ? data.enquiries : []);
       } catch (error) {
         if (error.name === "AbortError") return;
 
         console.error("Fetching farmer enquiries failed:", error);
-        setErrorMessage(
-          error.message || "Unable to load your enquiries."
-        );
+        setErrorMessage(error.message || "Unable to load your enquiries.");
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);
@@ -100,15 +90,12 @@ function FarmerEnquiries() {
   const statistics = useMemo(() => {
     return {
       total: enquiries.length,
-      pending: enquiries.filter(
-        (enquiry) => enquiry.status === "pending"
-      ).length,
-      accepted: enquiries.filter(
-        (enquiry) => enquiry.status === "accepted"
-      ).length,
-      rejected: enquiries.filter(
-        (enquiry) => enquiry.status === "rejected"
-      ).length,
+      pending: enquiries.filter((enquiry) => enquiry.status === "pending")
+        .length,
+      accepted: enquiries.filter((enquiry) => enquiry.status === "accepted")
+        .length,
+      rejected: enquiries.filter((enquiry) => enquiry.status === "rejected")
+        .length,
     };
   }, [enquiries]);
 
@@ -120,7 +107,7 @@ function FarmerEnquiries() {
       const buyerName = String(enquiry.buyer?.name || "").toLowerCase();
       const listingName = String(enquiry.listing?.type || "").toLowerCase();
       const listingCategory = String(
-        enquiry.listing?.category || ""
+        enquiry.listing?.category || "",
       ).toLowerCase();
 
       const matchesSearch =
@@ -129,8 +116,7 @@ function FarmerEnquiries() {
         listingCategory.includes(search);
 
       const matchesStatus =
-        selectedStatus === "all" ||
-        enquiry.status === selectedStatus;
+        selectedStatus === "all" || enquiry.status === selectedStatus;
 
       return matchesSearch && matchesStatus;
     });
@@ -152,15 +138,13 @@ function FarmerEnquiries() {
           },
           credentials: "include",
           body: JSON.stringify({ status }),
-        }
+        },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to update enquiry."
-        );
+        throw new Error(data.message || "Failed to update enquiry.");
       }
 
       setEnquiries((currentEnquiries) =>
@@ -170,18 +154,14 @@ function FarmerEnquiries() {
                 ...enquiry,
                 status: data.enquiry?.status || status,
               }
-            : enquiry
-        )
+            : enquiry,
+        ),
       );
 
-      setActionMessage(
-        `Enquiry ${status} successfully.`
-      );
+      setActionMessage(`Enquiry ${status} successfully.`);
     } catch (error) {
       console.error("Updating enquiry failed:", error);
-      setErrorMessage(
-        error.message || "Unable to update this enquiry."
-      );
+      setErrorMessage(error.message || "Unable to update this enquiry.");
     } finally {
       setProcessingId(null);
     }
@@ -196,8 +176,8 @@ function FarmerEnquiries() {
               ...enquiry,
               ...updatedEnquiry,
             }
-          : enquiry
-      )
+          : enquiry,
+      ),
     );
   };
 
@@ -238,17 +218,14 @@ function FarmerEnquiries() {
   return (
     <main className="farmer-enquiries-page">
       <div className="container py-5">
-
         {/* Page heading */}
         <header className="farmer-enquiries-header">
           <div>
-            <span className="farmer-enquiries-eyebrow">
-              FARMER DASHBOARD
-            </span>
+            <span className="farmer-enquiries-eyebrow">FARMER DASHBOARD</span>
             <h1>Incoming Enquiries</h1>
             <p>
-              Review buyer requests, respond to enquiries and negotiate
-              prices for your agricultural products.
+              Review buyer requests, respond to enquiries and negotiate prices
+              for your agricultural products.
             </p>
           </div>
         </header>
@@ -367,10 +344,7 @@ function FarmerEnquiries() {
               const isProcessing = processingId === enquiry._id;
 
               return (
-                <article
-                  className="farmer-enquiry-card"
-                  key={enquiry._id}
-                >
+                <article className="farmer-enquiry-card" key={enquiry._id}>
                   {/* Card heading */}
                   <div className="farmer-enquiry-card-header">
                     <div>
@@ -378,18 +352,12 @@ function FarmerEnquiries() {
                         {enquiry.listing?.category || "Agricultural product"}
                       </span>
 
-                      <h3>
-                        {enquiry.listing?.type || "Listing unavailable"}
-                      </h3>
+                      <h3>{enquiry.listing?.type || "Listing unavailable"}</h3>
 
-                      <p>
-                        Submitted {formatDate(enquiry.createdAt)}
-                      </p>
+                      <p>Submitted {formatDate(enquiry.createdAt)}</p>
                     </div>
 
-                    <span
-                      className={`farmer-enquiry-status ${enquiry.status}`}
-                    >
+                    <span className={`farmer-enquiry-status ${enquiry.status}`}>
                       {enquiry.status}
                     </span>
                   </div>
@@ -398,9 +366,7 @@ function FarmerEnquiries() {
                   <div className="farmer-enquiry-details">
                     <div>
                       <span>Buyer</span>
-                      <strong>
-                        {enquiry.buyer?.name || "Unknown buyer"}
-                      </strong>
+                      <strong>{enquiry.buyer?.name || "Unknown buyer"}</strong>
                     </div>
 
                     <div>
@@ -439,9 +405,7 @@ function FarmerEnquiries() {
                   {/* Buyer message */}
                   <div className="farmer-enquiry-message">
                     <strong>Buyer's message</strong>
-                    <p>
-                      {enquiry.message || "No message provided."}
-                    </p>
+                    <p>{enquiry.message || "No message provided."}</p>
                   </div>
 
                   {/* Enquiry status actions */}

@@ -1,9 +1,8 @@
-
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import ListingCard from "../components/ListingCard";
 
-const API_URL = "http://localhost:5000/api/listings";
+const API_URL = "/api/listings";
 
 const categories = [
   { value: "all", label: "All Waste Types" },
@@ -65,7 +64,9 @@ function WasteListings() {
     ];
 
     const matchesSearch = searchableFields.some((field) =>
-      String(field || "").toLowerCase().includes(normalizedSearch)
+      String(field || "")
+        .toLowerCase()
+        .includes(normalizedSearch),
     );
 
     const normalizedCategory = String(listing.category || "")
@@ -73,8 +74,7 @@ function WasteListings() {
       .toLowerCase();
 
     const matchesCategory =
-      selectedCategory === "all" ||
-      normalizedCategory === selectedCategory;
+      selectedCategory === "all" || normalizedCategory === selectedCategory;
 
     return matchesSearch && matchesCategory;
   });
@@ -94,8 +94,8 @@ function WasteListings() {
         <h1 className="fw-bold">Agricultural Waste Marketplace</h1>
 
         <p className="text-muted mx-auto" style={{ maxWidth: "650px" }}>
-          Explore available farm by-products, compare prices, and connect
-          with farmers offering useful materials for reuse and sustainable
+          Explore available farm by-products, compare prices, and connect with
+          farmers offering useful materials for reuse and sustainable
           production.
         </p>
       </div>
